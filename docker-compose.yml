@@ -8,6 +8,8 @@
 #   kafka       - one Kafka broker in KRaft mode (no ZooKeeper needed)
 #   kafka-init  - creates the "patient-visits" topic once, then exits
 #   kafka-ui    - a web page to look at topics and messages: http://localhost:8080
+#   kafka-connect - runs the Snowflake sink connector (REST API on http://localhost:8083)
+#                   (Confluent image: the connector needs glibc, see the note below)
 
 services:
   kafka:
@@ -69,6 +71,34 @@ services:
     environment:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_NAME: connect
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_ADDRESS: http://kafka-connect:8083
+
+  # Kafka Connect runs the Snowflake sink connector, which reads the topic and
+  # streams rows into Snowflake (Snowpipe Streaming).
+  #
+  # Why not apache/kafka here? The v4 Snowflake connector loads a native
+  # (Rust) library that needs libgcc_s.so.1. apache/kafka runs on Alpine Linux,
+  # which doesn't have it, so the task failed with UnsatisfiedLinkError.
+  # Confluent's image is built on Red Hat UBI, has the libraries, and runs on
+  # ARM64 Macs. Snowflake lists Confluent 8.2.0 as a tested version.
+  kafka-connect:
+    image: confluentinc/cp-kafka-connect:8.2.0
+    container_name: kafka-connect
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - "8083:8083"            # REST API: register the connector, check status
+    environment:
+      # The Snowflake connector also uses memory outside the Java heap,
+      # so we keep the heap small (Snowflake suggests about half the memory).
+      KAFKA_HEAP_OPTS: "-Xms512m -Xmx1g"
+    volumes:
+      - ./connect/worker.properties:/opt/connect/worker.properties:ro
+      - ./connect/plugins:/opt/connectors:ro
+    # Start Connect with our own worker.properties file.
+    command: ["connect-distributed", "/opt/connect/worker.properties"]
 
 volumes:
   kafka-data:

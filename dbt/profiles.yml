@@ -1,0 +1,16 @@
+# How dbt connects to Snowflake. No secrets here: every value comes from
+# environment variables, which scripts/dbt.sh loads from .env.
+healthcare:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('DBT_USER') }}"
+      role: "{{ env_var('DBT_ROLE') }}"
+      authenticator: snowflake_jwt          # key-pair login
+      private_key_path: "{{ env_var('DBT_PRIVATE_KEY_PATH') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE') }}"
+      database: HEALTHCARE
+      schema: ANALYTICS
+      threads: 4

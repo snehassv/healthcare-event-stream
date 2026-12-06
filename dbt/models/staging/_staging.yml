@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: stg_organizations
+    description: Hospitals and clinics, one row per organization.
+    columns:
+      - name: organization_id
+        description: Synthea organization id (UUID).
+        data_tests:
+          - unique
+          - not_null

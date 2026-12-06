@@ -1,0 +1,24 @@
+version: 2
+
+sources:
+  - name: raw
+    database: HEALTHCARE
+    schema: RAW
+    description: Data exactly as it arrived. Everything is text (VARCHAR).
+    tables:
+      - name: patient_visits
+        identifier: PATIENT_VISITS
+        description: >
+          One row per Kafka message from topic patient-visits, loaded by the
+          Snowflake Kafka connector. Duplicates are still here.
+          RECORD_METADATA holds Kafka facts: partition, offset, key, and
+          CreateTime (when the message arrived in Kafka, in epoch milliseconds).
+      - name: patients
+        identifier: PATIENTS
+        description: Synthea patients, batch loaded. Has private fields (name, SSN, birth date, address).
+      - name: providers
+        identifier: PROVIDERS
+        description: Synthea providers (clinicians), batch loaded.
+      - name: organizations
+        identifier: ORGANIZATIONS
+        description: Synthea organizations (hospitals and clinics), batch loaded.

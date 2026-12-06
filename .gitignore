@@ -230,3 +230,10 @@ data/
 *.p8
 *.pem
 keys/
+# Downloaded connector JARs
+connect/plugins/
+# dbt build output
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/
