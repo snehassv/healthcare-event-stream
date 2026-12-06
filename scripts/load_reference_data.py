@@ -1,5 +1,6 @@
 """
-Load Synthea reference data (patients, providers, organizations) into Snowflake RAW.
+Load Synthea reference data (patients, providers, organizations) into Snowflake RAW
+(.csv files -> Snowflake tables).
 
 Why a batch load and not Kafka?
   Visits are EVENTS: they keep happening, so we stream them.

@@ -9,3 +9,36 @@ models:
         data_tests:
           - unique
           - not_null
+
+  - name: stg_patient_visits
+    description: >
+      One row per Kafka message (visit_completed events). Duplicates are still
+      here on purpose, so event_id is NOT unique in this model. Uniqueness is
+      tested after deduplication, in the intermediate layer.
+    columns:
+      - name: event_id
+        description: >
+          Id of the event. The producer makes it from the encounter id plus
+          "visit_completed", so a duplicate message always has the same event_id.
+        data_tests:
+          - not_null
+      - name: patient_id
+        data_tests:
+          - not_null
+      - name: event_time
+        description: When the visit ended (UTC). This is the business time.
+        data_tests:
+          - not_null
+      - name: arrived_at
+        description: When the message arrived in Kafka (UTC), from the Kafka CreateTime.
+        data_tests:
+          - not_null
+      - name: encounter_class
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['ambulatory', 'wellness', 'outpatient', 'emergency', 'inpatient', 'urgentcare', 'virtual', 'home', 'hospice', 'snf']
+      - name: total_claim_cost
+        description: Claim cost in dollars. NULL here means the raw text could not be read as a number.
+        data_tests:
+          - not_null
