@@ -25,3 +25,7 @@ models:
       +materialized: table
     marts:             # final tables for analysts: dimensions and facts
       +materialized: table
+      # Access as code: only marts are readable by analysts. dbt grants this
+      # again after every rebuild. (PHI_VIEWER inherits ANALYST.)
+      +grants:
+        select: ['ANALYST']
