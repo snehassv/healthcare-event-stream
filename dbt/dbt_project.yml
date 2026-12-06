@@ -13,6 +13,9 @@ vars:
   # a visit event that arrives up to this many hours after it happened is still
   # counted in the daily report. Later than this = "too late", kept aside for audit.
   late_window_hours: 24
+  # Normal network delay. An event that arrives within this many minutes is "on time".
+  # (Our producer's normal delay is under 1 minute, and late events are at least 1 hour late.)
+  on_time_grace_minutes: 15
 
 models:
   healthcare:
