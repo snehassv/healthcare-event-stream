@@ -1,0 +1,86 @@
+version: 2
+
+models:
+  - name: dim_patient
+    description: >
+      One row per patient. first_name, last_name, ssn, birth_date, address and
+      zip are private (PHI) and are masked for analysts (Step 5).
+    columns:
+      - name: patient_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_provider
+    description: One row per provider, with the organization they work for.
+    columns:
+      - name: provider_id
+        data_tests:
+          - unique
+          - not_null
+      - name: organization_name
+        description: NULL would mean the provider points to an unknown organization.
+        data_tests:
+          - not_null
+
+  - name: fct_visits
+    description: >
+      One row per visit that counts in reports: duplicates removed, too-late
+      events left out (they are in rpt_too_late_events).
+    columns:
+      - name: event_id
+        data_tests:
+          - unique
+          - not_null
+      - name: encounter_id
+        data_tests:
+          - unique
+          - not_null
+      - name: patient_id
+        description: Every visit must point to a known patient.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_patient')
+                field: patient_id
+      - name: provider_id
+        description: Every visit must point to a known provider.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_provider')
+                field: provider_id
+      - name: arrival_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['on_time', 'late_accepted']   # too_late must never be here
+      - name: patient_cost
+        description: total_claim_cost minus payer_coverage (what the patient pays).
+
+  - name: fct_daily_visits
+    description: One row per visit_date, organization_id and encounter_class.
+    columns:
+      - name: daily_visit_key
+        description: Hash of the 3 grain columns. Unique = no day/organization/class is counted twice.
+        data_tests:
+          - unique
+          - not_null
+      - name: visit_count
+        data_tests:
+          - not_null
+
+  - name: rpt_too_late_events
+    description: Audit list of events that arrived after the late window. Not counted in the facts.
+    columns:
+      - name: event_id
+        data_tests:
+          - unique
+
+  - name: rpt_stream_quality
+    description: >
+      One row that sums up the stream: messages received, unique events,
+      duplicates removed, and how many events were on time, late but accepted,
+      or too late. These numbers should match data/producer_summary.json.

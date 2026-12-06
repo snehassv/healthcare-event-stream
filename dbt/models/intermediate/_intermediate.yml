@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: int_patient_visits
+    description: >
+      One row per visit event. Duplicate Kafka messages are removed (we keep the
+      first copy that arrived), and each event gets an arrival_status that says
+      how late it arrived compared to the late-arrival window.
+    columns:
+      - name: event_id
+        description: The event id. Unique here, because duplicates were removed.
+        data_tests:
+          - unique      # proves the dedup worked
+          - not_null
+      - name: copies_received
+        description: How many copies of this event arrived in Kafka. More than 1 means duplicates were removed.
+        data_tests:
+          - not_null
+      - name: lateness_minutes
+        description: Minutes between when the visit ended (event_time) and when the event arrived in Kafka (arrived_at).
+        data_tests:
+          - not_null
+      - name: arrival_status
+        description: >
+          on_time (within on_time_grace_minutes), late_accepted (within
+          late_window_hours), or too_late (after the window, not counted in daily reports).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['on_time', 'late_accepted', 'too_late']
+      - name: visit_date
+        description: The date the visit ended (UTC). Daily reports group by this date.
+        data_tests:
+          - not_null

@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- healthcare-event-stream ---
+# Generated data (Synthea CSVs, producer outputs). Never commit it.
+data/
+# Secrets: Snowflake keys and passwords
+.env
+*.p8
+*.pem
+keys/
+# Downloaded connector JARs
+connect/plugins/
+# dbt build output
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/
+dbt/.user.yml

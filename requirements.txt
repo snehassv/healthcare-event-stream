@@ -1,0 +1,5 @@
+# Python packages for loading reference data and running dbt.
+# (The Kafka producer has its own file: producer/requirements.txt)
+dbt-core==1.12.8
+dbt-snowflake==1.12.6
+snowflake-connector-python[pandas]==5.2.0
