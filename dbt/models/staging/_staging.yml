@@ -42,3 +42,29 @@ models:
         description: Claim cost in dollars. NULL here means the raw text could not be read as a number.
         data_tests:
           - not_null
+
+  - name: stg_patients
+    description: One row per patient. Has private fields (PHI) that get masked in Step 5.
+    columns:
+      - name: patient_id
+        data_tests:
+          - unique
+          - not_null
+      - name: birth_date
+        data_tests:
+          - not_null
+
+  - name: stg_providers
+    description: One row per provider (clinician).
+    columns:
+      - name: provider_id
+        data_tests:
+          - unique
+          - not_null
+      - name: organization_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_organizations')
+                field: organization_id
